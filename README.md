@@ -1,72 +1,72 @@
-﻿# RankingVegas_Template
+﻿# RankingVegas_OtmInk
 
-[English](./README.md) | [中文](./README.zh.md) | [日本語](./README.ja.md)
+这是一个用于构建 VEGAS Pro 扩展的模板项目，提供排行榜、时间统计与挂机检测，支持在线/离线模式，并提供两套 UI 风格（基于 WebView2 的现代界面与 WinForms 回退）。
 
-A template project for creating a VEGAS Pro extension that provides ranked leaderboards, time tracking and AFK detection, supports online/offline modes and offers two UI styles (WebView2-based and WinForms fallback).
+该项目在分发版本中接入了[音之墨时长排行 API](https://otm.ink/article/api-ranking)。
 
-## Key features
+## 项目特点
 
 ![Example](./images/example.png)
 
-- Leaderboard system (online-only). In offline mode only time tracking is available.
-- Time tracking and automatic activity/AFK detection
-- Group management for leaderboards (manage separate leaderboard groups)
-- Multilingual support: English, Chinese (Simplified), Japanese
-- Two UI styles: modern WebView2-based view and WinForms fallback
-- Configurable app profile for connecting to a remote ranking API
-- Packaged single-file build using ILRepack (optional deployment to VEGAS Pro extensions folder)
+- 排行榜系统（仅在线）。离线模式下仅可使用计时功能。
+- 计时与自动活动/挂机检测
+- 查看排行榜时支持分组管理（可管理独立排行榜分组）
+- 多语言支持：英语、简体中文、日语
+- 两套 UI 风格：WebView2 现代界面与 WinForms 回退
+- 可配置的应用配置文件，用于连接远程排行榜 API
+- 使用 ILRepack 可选打包为单一 DLL，便于部署到 VEGAS Pro 扩展文件夹
 
-## Build and development
+## 构建与开发
 
-- Recommended IDE: Visual Studio 2022 / 2026
-- Supported VEGAS Pro versions: MAGIX VEGAS Pro 14+ / Sony VEGAS Pro 13
-- Package management: NuGet
-- Target framework: .NET Framework 4.8
+- 推荐 IDE：Visual Studio 2022 / 2026
+- 支持的 VEGAS Pro 版本：MAGIX VEGAS Pro 14+ / Sony VEGAS Pro 13
+- 包管理：NuGet
+- 目标框架：.NET Framework 4.8
 
-### VEGAS Pro SDK references
+### VEGAS Pro SDK 引用
 
-The project depends on the VEGAS Pro scripting API. Add one of the following pairs of references to the project:
+项目依赖 VEGAS Pro 的脚本 API。请在项目中添加以下任一对引用：
 
-- For MAGIX VEGAS Pro 14 and later:
+- MAGIX VEGAS Pro 14 及以上：
   - `ScriptPortal.Vegas.dll`
   - `ScriptPortal.MediaSoftware.Skins.dll`
 
-- For Sony VEGAS Pro 13:
+- Sony VEGAS Pro 13：
   - `Sony.Vegas.dll`
   - `Sony.MediaSoftware.Skins.dll`
 
-If you target the Sony variant, add the conditional compilation symbol `Sony` in the project settings (Build → Conditional compilation symbols).
+如果使用 Sony 版本，请在项目设置的“条件编译和符号”中添加 `Sony` 符号。
 
-### App profile configuration
+### 配置 App Profile
 
-Copy `RankingAppProfile.Local.template.cs` to `RankingAppProfile.Local.cs` and fill in the API keys and endpoint fields. This project expects a server-side implementation that provides account management and online leaderboard support. A sample API design (in Chinese) that can be used as reference is:
+将 `RankingAppProfile.Local.template.cs` 复制并重命名为 `RankingAppProfile.Local.cs`，填写 API Key、AppId、AppSecret 和接口地址等信息。本项目需要服务端实现账号与在线排行榜功能。可以参考的 API 设计：
 
 https://otm.ink/article/api-ranking
 
-If your API differs from the reference, you may need to adapt some client-side logic in `RankingApiClient`.
+若你的服务器 API 与参考不同，可能需要修改 `RankingApiClient` 中的部分逻辑以匹配实际接口。
 
-### Quick offline demo build
+### 快速生成离线演示版
 
-If you want to quickly compile an offline demo build, add the conditional compilation symbol `DEMO` in the project settings (Build → Conditional compilation symbols). This enables the template AppProfile and compiles the project in a demo mode that will ignore server connection failures and populate the leaderboard with demo data when the server is unreachable.
+若想快速编译一个离线演示版，请在项目设置中（生成 → 条件编译符号）添加 `DEMO` 符号。这会启用模板的 AppProfile，并在无法连接到服务器时忽略连接问题，改用内置的演示数据来填充排行榜。
 
-### Assembly information
+### Assembly 信息
 
-Edit `Properties/AssemblyInfo.cs` to set product, company and version metadata for the generated assembly.
+编辑 `Properties/AssemblyInfo.cs`，填写产品名、公司名与版本等程序集元数据。
 
-### Post-build packaging
+### 生成后事件打包
 
-The project includes a post-build event that uses ILRepack to merge required dependencies into a single DLL. The configured command is:
+项目包含一个生成后事件，使用 ILRepack 将依赖合并到单一 DLL。如下所示：
 
 ```
 "$(SolutionDir)packages\ILRepack.2.0.44\tools\ILRepack.exe" /out:"$(TargetDir)Merged\$(TargetFileName)" "$(TargetPath)" "$(TargetDir)Newtonsoft.Json.dll" "$(TargetDir)Microsoft.Web.WebView2.Core.dll" "$(TargetDir)Microsoft.Web.WebView2.WinForms.dll" "$(TargetDir)System.Buffers.dll" "$(TargetDir)System.Memory.dll" "$(TargetDir)System.Numerics.Vectors.dll" "$(TargetDir)System.Runtime.CompilerServices.Unsafe.dll" "$(TargetDir)System.Text.Encoding.CodePages.dll" "$(TargetDir)SixLabors.ImageSharp.dll"
 :: xcopy /R /Y "$(TargetDir)Merged\$(TargetFileName)" "C:\ProgramData\VEGAS Pro\Application Extensions\"
 ```
 
-This produces a merged assembly under `$(TargetDir)Merged`. The commented `xcopy` line can be enabled to copy the resulting DLL directly into the VEGAS Pro extensions directory.
+此命令会在 `$(TargetDir)Merged` 下生成合并后的程序集。注释掉的 `xcopy` 行可启用以将生成的 DLL 直接复制到 VEGAS Pro 的扩展目录。
 
-Additional note — common VEGAS Pro extension directories
+额外说明 — 常见的 VEGAS Pro 扩展目录
 
-You can install copies of the generated DLL into one of the common VEGAS Pro extensions folders. Examples (replace `22.0` with the target VEGAS version number):
+你可以将生成的 DLL 放到下列常见的 VEGAS Pro 扩展文件夹之一（将 `22.0` 替换为目标 VEGAS 版本号）：
 
 ```
 C:\ProgramData\VEGAS Pro\Application Extensions\
@@ -78,49 +78,45 @@ C:\ProgramData\VEGAS Pro\22.0\Application Extensions\
 %localappdata%\VEGAS Pro\22.0\Application Extensions\
 ```
 
-For Sony VEGAS (VP13 and earlier) the installation paths may be under a parent `Sony` folder. For example:
+对于 Sony 版（VP13 及以下），路径可能位于上层 `Sony` 文件夹下，例如：
 
 ```
 C:\ProgramData\Sony\VEGAS Pro\Application Extensions\
 ```
 
-Make sure to choose the folder that matches the installed VEGAS Pro version on the target machine.
+请选择与目标机器上已安装的 VEGAS Pro 版本和发行版相匹配的文件夹进行安装。
 
-After installation you can open the extension in VEGAS Pro from the menu bar: `View` → `Extensions` → `RankingVegas`.
+安装完成后，可在 VEGAS Pro 菜单栏中通过：`视图` → `扩展` → `RankingVegas` 打开本扩展。
 
-### Security / obfuscation
+### 安全性建议
 
-Because .NET assemblies can be decompiled, avoid embedding sensitive secrets (API keys, secrets) in the distributed binaries. Consider using obfuscation or a secure server-side token exchange to protect credentials.
+.NET 程序容易被反编译，建议不要在可分发的二进制中明文存储敏感信息（例如 API Key、App Secret）。可考虑使用混淆工具或在服务端实现令牌交换来保护密钥。
 
-## License
+## 许可证
 
-This project is released under the MIT License. See `LICENSE` for details.
+本项目采用 MIT 许可证，详情请参见 `LICENSE`。
 
-## Third-party dependencies and licenses
+## 第三方依赖与许可证
 
-- `Newtonsoft.Json` — MIT License (Json.NET)
-- `Microsoft.Web.WebView2` (Core & WinForms) — MIT License (Microsoft)
-- `SixLabors.ImageSharp` — Apache-2.0 License
-- `ILRepack` — MIT License
-- VEGAS SDK DLLs (`ScriptPortal.Vegas.dll`, `ScriptPortal.MediaSoftware.Skins.dll`, `Sony.Vegas.dll`, `Sony.MediaSoftware.Skins.dll`) — proprietary, provided by MAGIX / Sony as part of VEGAS Pro; follow VEGAS Pro SDK licensing and distribution rules
+- `Newtonsoft.Json` — MIT（Json.NET）
+- `Microsoft.Web.WebView2`（Core & WinForms） — MIT（Microsoft）
+- `SixLabors.ImageSharp` — Apache-2.0
+- `ILRepack` — MIT
+- VEGAS SDK DLLs（`ScriptPortal.Vegas.dll`、`ScriptPortal.MediaSoftware.Skins.dll`、`Sony.Vegas.dll`、`Sony.MediaSoftware.Skins.dll`）— 专有组件，由 MAGIX / Sony 随 VEGAS Pro 提供；请遵循 VEGAS Pro SDK 的许可与分发规则
 
-If you include other NuGet packages, check their individual licenses before redistribution.
+如果你引入其他 NuGet 包，请在分发前检查各自许可证。
 
-## Notes
+## 备注
 
-- The template assumes a compatible server implementation to support online features; offline-only usage is supported but some features (leaderboards, online account sync) will be unavailable.
-- The WebView2 UI requires the WebView2 runtime. When WebView2 is not available the project falls back to WinForms UI.
+- 模板假定存在兼容的服务端实现以支持在线功能；若仅离线使用，排行榜与在线账户同步等功能将不可用。
+- WebView2 UI 依赖 WebView2 运行时；当 WebView2 不可用时，项目会回退到 WinForms UI。
 
-### Microsoft Edge WebView2 runtime
+### Microsoft Edge WebView2 运行时
 
-The modern WebView2-based UI requires the Microsoft Edge WebView2 runtime (this is separate from the `Microsoft.Web.WebView2` NuGet packages used by the project). Install the Evergreen WebView2 runtime from Microsoft:
+基于 WebView2 的现代界面需要在目标机器上安装 Microsoft Edge WebView2 运行时（注意这与项目中的 `Microsoft.Web.WebView2` NuGet 包不同）。请从 Microsoft 官方页面选择适合的安装包：
 
 https://developer.microsoft.com/microsoft-edge/webview2/
 
-Note: Many recent Windows 10 builds and Windows 11 include the Edge WebView2 runtime as part of the OS, so manual installation may not be necessary on those systems.
+提示：较新的 Windows 10 版本和 Windows 11 在系统中已原生包含 Edge WebView2 运行时，因此在这些系统上通常不需要手动安装。
 
-If the WebView2 runtime is not present on the target machine the extension will automatically fall back to the WinForms UI. The project remains usable without WebView2.
-
----
-
-Happy hacking — adapt this template to build your own VEGAS Pro extension quickly.
+如果目标机器未安装 WebView2 运行时，本扩展会自动回退到 WinForms 界面。项目在没有 WebView2 的情况下仍然可用。

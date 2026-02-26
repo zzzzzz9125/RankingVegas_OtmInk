@@ -5,17 +5,17 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 #if !Sony
-[assembly: AssemblyTitle("RankingVegas")]
+[assembly: AssemblyTitle("RankingVegas_OtmInk")]
 #else
-[assembly: AssemblyTitle("RankingVegas_13")]
+[assembly: AssemblyTitle("RankingVegas_OtmInk_13")]
 #endif
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("YOUR_NAME")]
+[assembly: AssemblyCompany("zzzzzz9125")]
 #if !Sony
-[assembly: AssemblyProduct("RankingVegas")]
+[assembly: AssemblyProduct("RankingVegas_OtmInk")]
 #else
-[assembly: AssemblyProduct("RankingVegas_13")]
+[assembly: AssemblyProduct("RankingVegas_OtmInk_13")]
 #endif
 [assembly: AssemblyCopyright("")]
 [assembly: AssemblyTrademark("")]
@@ -27,7 +27,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("e5f049d5-7f6e-412b-a5a0-a6091a6c7678")]
+[assembly: Guid("cb16af72-5f36-4d1e-9a2d-e9a5a277445d")]
 
 // Version information for an assembly consists of the following four values:
 //
