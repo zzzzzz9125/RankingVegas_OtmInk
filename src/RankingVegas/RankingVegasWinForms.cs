@@ -118,6 +118,7 @@ namespace RankingVegas
             {
                 GlobalTimeTracker.TimeUpdated -= TimeTracker_TimeUpdated;
                 GlobalTimeTracker.StatusChanged -= TimeTracker_StatusChanged;
+                GlobalTimeTracker.ReportSucceeded -= TimeTracker_ReportSucceeded;
             }
 
             GlobalTimeTracker = timeTracker;
@@ -140,6 +141,7 @@ namespace RankingVegas
             {
                 GlobalTimeTracker.TimeUpdated += TimeTracker_TimeUpdated;
                 GlobalTimeTracker.StatusChanged += TimeTracker_StatusChanged;
+                GlobalTimeTracker.ReportSucceeded += TimeTracker_ReportSucceeded;
                 isInitialized = true;
 
                 SendTimeUpdate();
@@ -229,6 +231,7 @@ namespace RankingVegas
             {
                 GlobalTimeTracker.TimeUpdated -= TimeTracker_TimeUpdated;
                 GlobalTimeTracker.StatusChanged -= TimeTracker_StatusChanged;
+                GlobalTimeTracker.ReportSucceeded -= TimeTracker_ReportSucceeded;
                 isInitialized = false;
             }
 
@@ -283,6 +286,23 @@ namespace RankingVegas
             }
 
             SendStatusUpdate();
+        }
+
+        private void TimeTracker_ReportSucceeded(object sender, EventArgs e)
+        {
+            if (InvokeRequired)
+            {
+                try
+                {
+                    Invoke(new Action(() => TimeTracker_ReportSucceeded(sender, e)));
+                }
+                catch
+                {
+                }
+                return;
+            }
+
+            LoadUserInfo();
         }
 
         #endregion
@@ -542,13 +562,44 @@ namespace RankingVegas
                 {
                     var response = GlobalApiClient.GetUserInfo(GlobalConfig.SessionCode);
 
+                    int rankFromLeaderboard = 0;
+                    int durationFromLeaderboard = 0;
+                    if (response.Success && response.Data != null)
+                    {
+                        try
+                        {
+                            var lbResponse = GlobalApiClient.GetLeaderboard(100, 0);
+                            if (lbResponse.Success && lbResponse.Data != null && lbResponse.Data.Leaderboard != null)
+                            {
+                                foreach (var entry in lbResponse.Data.Leaderboard)
+                                {
+                                    if (entry.UserId == response.Data.UserId)
+                                    {
+                                        rankFromLeaderboard = entry.Rank;
+                                        durationFromLeaderboard = entry.TotalDuration;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
+
                     SafeInvoke(() =>
                     {
                         if (response.Success && response.Data != null)
                         {
                             bool wasOffline = GlobalConfig.IsOfflineAccount;
                             currentUserInfo = response.Data;
-                            currentUserRank = response.Data.Rank;
+                            currentUserRank = rankFromLeaderboard > 0 ? rankFromLeaderboard : response.Data.Rank;
+
+                            if (durationFromLeaderboard > 0 && durationFromLeaderboard > currentUserInfo.TotalDuration)
+                            {
+                                currentUserInfo.TotalDuration = durationFromLeaderboard;
+                            }
+
                             SetOfflineMode(false);
 
                             lastAvatarUrl = response.Data.Avatar;
@@ -832,7 +883,7 @@ namespace RankingVegas
         {
             if (currentUserRank > 0)
             {
-                lblUserRank.Text = Localization.Format("排名: {0} {1}", "Rank: {0} {1}", "ランキング: {0} {1}", GetRankEmoji(currentUserRank), currentUserRank);
+                lblUserRank.Text = Localization.Format("排名: {0}", "Rank: {0}", "ランキング: {0}", currentUserRank);
             }
             else
             {

@@ -1189,6 +1189,12 @@ namespace RankingVegas
             SendStatusUpdate();
         }
 
+        private void TimeTracker_ReportSucceeded(object sender, EventArgs e)
+        {
+            if (InvokeRequired) { try { Invoke(new Action(() => TimeTracker_ReportSucceeded(sender, e))); } catch { } return; }
+            LoadUserInfo();
+        }
+
         private void LoadUserInfo()
         {
             if (GlobalConfig == null || GlobalApiClient == null || string.IsNullOrEmpty(GlobalConfig.SessionCode))

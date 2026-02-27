@@ -293,44 +293,48 @@ namespace RankingVegas
             long deltaMilliseconds = currentMilliseconds - lastReportedMilliseconds;
             int deltaSeconds = (int)(deltaMilliseconds / 1000);
             
-            if (deltaSeconds >= 60 && deltaSeconds <= 3600)
+            if (deltaSeconds < 60)
             {
-                try
+                return;
+            }
+
+            int reportSeconds = Math.Min(deltaSeconds, 3600);
+
+            try
+            {
+                var response = apiClient.ReportDuration(config.SessionCode, reportSeconds);
+                
+                if (response.Success)
                 {
-                    var response = apiClient.ReportDuration(config.SessionCode, deltaSeconds);
+                    lastReportedMilliseconds += (long)reportSeconds * 1000;
+                    SetStatus(StatusKind.Active, Localization.Format("上报成功: {0} 秒", "Report sent: {0} s", "報告送信: {0} 秒", reportSeconds));
                     
-                    if (response.Success)
+                    OnReportSucceeded();
+                    
+                    System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
                     {
-                        lastReportedMilliseconds = currentMilliseconds;
-                        SetStatus(StatusKind.Active, Localization.Format("上报成功: {0} 秒", "Report sent: {0} s", "報告送信: {0} 秒", deltaSeconds));
-                        
-                        OnReportSucceeded();
-                        
-                        System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
+                        if (isPaused)
                         {
-                            if (isPaused)
-                            {
-                                SetStatus(StatusKind.Idle, Localization.Text("挂机暂停中", "Idle paused", "アイドル一時停止中"));
-                            }
-                            else if (isRendering)
-                            {
-                                SetStatus(StatusKind.Rendering, Localization.Text("渲染中", "Rendering", "レンダリング中"));
-                            }
-                            else
-                            {
-                                SetStatus(StatusKind.Active, Localization.Text("计时中", "Timing", "計測中"));
-                            }
-                        });
-                    }
-                    else
-                    {
-                        SetStatus(StatusKind.Error, Localization.Format("上报失败: {0}", "Report failed: {0}", "報告失敗: {0}", response.Message));
-                    }
+                            SetStatus(StatusKind.Idle, Localization.Text("挂机暂停中", "Idle paused", "アイドル一時停止中"));
+                        }
+                        else if (isRendering)
+                        {
+                            SetStatus(StatusKind.Rendering, Localization.Text("渲染中", "Rendering", "レンダリング中"));
+                        }
+                        else
+                        {
+                            SetStatus(StatusKind.Active, Localization.Text("计时中", "Timing", "計測中"));
+                        }
+                    });
                 }
-                catch (Exception ex)
+                else
                 {
-                    SetStatus(StatusKind.Error, Localization.Format("上报异常: {0}", "Report error: {0}", "報告エラー: {0}", ex.Message));
+                    SetStatus(StatusKind.Error, Localization.Format("上报失败: {0}", "Report failed: {0}", "報告失敗: {0}", response.Message));
                 }
+            }
+            catch (Exception ex)
+            {
+                SetStatus(StatusKind.Error, Localization.Format("上报异常: {0}", "Report error: {0}", "報告エラー: {0}", ex.Message));
             }
         }
         
