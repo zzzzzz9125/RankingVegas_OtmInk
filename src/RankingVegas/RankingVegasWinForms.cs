@@ -346,7 +346,7 @@ namespace RankingVegas
                 System.Diagnostics.Process.Start(bindUrl);
                 MessageBox.Show(
                     Localization.Text(
-                        "浏览器已打开绑定页面\n\n请登录完成绑定\n点击【确定】后将自动刷新账号状态\n\n提示：\n若绑定页面返回\"签名验证失败\"，则说明在线排行榜的签名可能已经更换，您当前使用的 RankVegas 扩展的版本无法绑定到当前的在线排行榜。请尝试重新到您获得该分发版本的地方，下载并更新到最新版本。",
+                        "浏览器已打开绑定页面\n\n请登录完成绑定\n点击【确定】后将自动刷新账号状态\n\n提示：\n若绑定页面返回\"签名验证失败\"，则说明在线排行榜的签名可能已经更换，您当前使用的 RankingVegas 扩展的版本无法绑定到当前的在线排行榜。请尝试重新到您获得该分发版本的地方，下载并更新到最新版本。",
                         "Your browser has opened the binding page.\n\nPlease sign in to complete binding.\nClick OK to refresh the account status.\n\nNote:\nIf the binding page returns 'Signature verification failed', the online leaderboard signature may have changed. Please download and update to the latest version.",
                         "ブラウザで連携ページが開かれました。\n\nサインインして連携を完了してください。\nOKをクリックするとアカウント状態が更新されます。\n\n注：\n連携ページで「署名検証失敗」と表示された場合は、オンラインランキングの署名が変更された可能性があります。最新版をダウンロードして更新してください。"),
                     Localization.Text("绑定账号", "Bind Account", "アカウント連携"), MessageBoxButtons.OK, MessageBoxIcon.Information);

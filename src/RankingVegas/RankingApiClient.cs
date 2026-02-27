@@ -15,6 +15,7 @@ namespace RankingVegas
         {
             this.appId = appId;
             this.appSecret = appSecret;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
         }
         
         public string GenerateBindUrl(string sessionCode)

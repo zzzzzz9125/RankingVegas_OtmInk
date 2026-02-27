@@ -16,9 +16,9 @@ namespace RankingVegas
         
         public static bool IsWebView2Available()
         {
-            if (isAvailable.HasValue)
+            if (isAvailable == true)
             {
-                return isAvailable.Value;
+                return true;
             }
             
             try

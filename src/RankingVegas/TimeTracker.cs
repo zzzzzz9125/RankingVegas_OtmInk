@@ -50,6 +50,7 @@ namespace RankingVegas
         
         public event EventHandler<TimeSpan> TimeUpdated;
         public event EventHandler<string> StatusChanged;
+        public event EventHandler ReportSucceeded;
         
         public TimeTracker(Vegas vegas, RankingApiClient apiClient, RankingConfig config)
         {
@@ -303,6 +304,8 @@ namespace RankingVegas
                         lastReportedMilliseconds = currentMilliseconds;
                         SetStatus(StatusKind.Active, Localization.Format("上报成功: {0} 秒", "Report sent: {0} s", "報告送信: {0} 秒", deltaSeconds));
                         
+                        OnReportSucceeded();
+                        
                         System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
                         {
                             if (isPaused)
@@ -381,6 +384,11 @@ namespace RankingVegas
         {
             currentStatus = status;
             StatusChanged?.Invoke(this, status);
+        }
+        
+        protected virtual void OnReportSucceeded()
+        {
+            ReportSucceeded?.Invoke(this, EventArgs.Empty);
         }
         
         private void SetStatus(StatusKind kind, string status)
